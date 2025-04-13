@@ -34,11 +34,10 @@ fun StandardNewsCard(item: NewsItem) {
     ) {
         Row(modifier = Modifier.padding(16.dp)) {
 
-            // LEFT: Image placeholder
             Box(
                 modifier = Modifier
                     .size(100.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
@@ -54,7 +53,6 @@ fun StandardNewsCard(item: NewsItem) {
 
             Spacer(modifier = Modifier.width(12.dp)) // razmak između slike i teksta
 
-            // RIGHT: Text content
             Column(modifier = Modifier.fillMaxWidth()) {
 
                 // Title Line 1

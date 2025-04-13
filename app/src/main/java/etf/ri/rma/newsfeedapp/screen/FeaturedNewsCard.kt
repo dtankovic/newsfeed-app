@@ -32,14 +32,6 @@ fun FeaturedNewsCard(item: NewsItem) {
     ) {
         Column {
 
-            // BANNER IMAGE placeholder
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(colors.surfaceVariant)
-                    .height(200.dp),
-                contentAlignment = Alignment.Center
-            ) {
                 Image(
                     painter = painterResource(id = R.drawable.vijesti1),
                     contentDescription = "Image placeholder",
@@ -48,11 +40,10 @@ fun FeaturedNewsCard(item: NewsItem) {
                         .height(200.dp)
                         .fillMaxWidth()
                 )
-            }
 
-            Column(modifier = Modifier.padding(20.dp)) {
+            Column/*(modifier = Modifier.padding(20.dp))*/ {//da se uvuce tekst
 
-                Spacer(modifier = Modifier.height(18.dp)) // razmak
+                Spacer(modifier = Modifier.height(18.dp)) // razmak izmjedu sekcija teksta
 
                 // Title Line 1
                     Text(
