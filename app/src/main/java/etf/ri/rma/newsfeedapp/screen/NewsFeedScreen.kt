@@ -14,16 +14,17 @@ import etf.ri.rma.newsfeedapp.model.NewsItem
 
 @Composable
 fun NewsFeedScreen() {
-    var izabranaKategorija by remember { mutableStateOf("Sve") }
+    var izabranaKategorija by remember { mutableStateOf("Sve") }//pocinje sa svim vijestima
     val vijesti = NewsData.getAllNews()
 
     val filtriraneVijesti = if (izabranaKategorija == "Sve") vijesti
-    else vijesti.filter { it.category == izabranaKategorija }
+    else vijesti.filter { it.category == izabranaKategorija}
 
     Column(modifier = Modifier.fillMaxSize().padding(14.dp)) {
+        //selectedCategory je sada lista
         FilterChips(
-            selectedCategory = izabranaKategorija,
-            onCategorySelected = { izabranaKategorija = it }
+            selectedCategory = listOf(izabranaKategorija),
+            onCategorySelected = { izabranaKategorija += it }
         )
 
         if (filtriraneVijesti.isEmpty()) {

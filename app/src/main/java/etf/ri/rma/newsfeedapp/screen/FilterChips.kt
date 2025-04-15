@@ -9,7 +9,7 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun FilterChips(selectedCategory: String, onCategorySelected: (String) -> Unit) {
+fun FilterChips(selectedCategory: List<String>, onCategorySelected: (List<String>) -> Unit) {
     val kategorijeRed1 = listOf("Sve", "Politika", "Sport", "Nauka/tehnologija")
     val kategorijeRed2 = listOf("Moda", "Biznis", "Oglasi")
     val listaChipova = mapOf(
@@ -32,8 +32,8 @@ fun FilterChips(selectedCategory: String, onCategorySelected: (String) -> Unit) 
         ) {
             kategorijeRed1.forEach { category ->
                 FilterChip(
-                    onClick = { onCategorySelected(category) },
-                    selected = selectedCategory == category,
+                    onClick = { onCategorySelected(selectedCategory) },
+                    selected = selectedCategory.contains(category),
                     modifier = Modifier.semantics { this.testTag = listaChipova[category] ?: "" },
                     label = { Text(category) },
                     colors = FilterChipDefaults.filterChipColors(
@@ -51,8 +51,8 @@ fun FilterChips(selectedCategory: String, onCategorySelected: (String) -> Unit) 
         ) {
             kategorijeRed2.forEach { category ->
                 FilterChip(
-                    onClick = { onCategorySelected(category) },
-                    selected = selectedCategory == category,
+                    onClick = { onCategorySelected(selectedCategory) },
+                    selected = selectedCategory.contains(category),
                     modifier = Modifier.semantics { this.testTag = listaChipova[category] ?: "" },
                     label = { Text(category) },
                     colors = FilterChipDefaults.filterChipColors(
