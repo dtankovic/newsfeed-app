@@ -2,6 +2,7 @@ package etf.ri.rma.newsfeedapp.screen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -18,59 +19,55 @@ import etf.ri.rma.newsfeedapp.R
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
 @Composable
-fun FeaturedNewsCard(item: NewsItem) {
+fun FeaturedNewsCard(item: NewsItem, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(6.dp),
+        onClick = onClick,
         shape = RectangleShape,
         colors = CardDefaults.cardColors(
             containerColor = colors.surfaceContainer
         )
     ) {
         Column {
+            Image(
+                painter = painterResource(id = R.drawable.vijesti1),
+                contentDescription = "Image placeholder",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .height(200.dp)
+                    .fillMaxWidth()
+            )
 
-                Image(
-                    painter = painterResource(id = R.drawable.vijesti1),
-                    contentDescription = "Image placeholder",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .height(200.dp)
-                        .fillMaxWidth()
+            Column {
+                Spacer(modifier = Modifier.height(18.dp))
+
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = colors.onSurface
                 )
 
-            Column/*(modifier = Modifier.padding(20.dp))*/ {//da se uvuce tekst
+                Spacer(modifier = Modifier.height(18.dp))
 
-                Spacer(modifier = Modifier.height(18.dp)) // razmak izmjedu sekcija teksta
+                Text(
+                    text = item.snippet,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant
+                )
 
-                // Title Line 1
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = colors.onSurface
-                    )
+                Spacer(modifier = Modifier.height(18.dp))
 
-                Spacer(modifier = Modifier.height(18.dp)) // razmak
-
-                // Snippet text
-                    Text(
-                        text = item.snippet,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onSurfaceVariant
-                    )
-
-                Spacer(modifier = Modifier.height(18.dp)) // razmak
-
-                // Source • Date
-                    Text(
-                        text = item.source + ' ' + item.publishedDate,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.outline
-                    )
+                Text(
+                    text = item.source + ' ' + item.publishedDate,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.outline
+                )
             }
         }
     }

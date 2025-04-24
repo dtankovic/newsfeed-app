@@ -2,6 +2,7 @@ package etf.ri.rma.newsfeedapp.screen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -20,20 +21,20 @@ import etf.ri.rma.newsfeedapp.R
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
 @Composable
-fun StandardNewsCard(item: NewsItem) {
+fun StandardNewsCard(item: NewsItem, onClick: () -> Unit) {
     val colorScheme = MaterialTheme.colorScheme
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(6.dp),
+        onClick = onClick,
         shape = RectangleShape,
         colors = CardDefaults.cardColors(
             containerColor = colorScheme.surfaceContainer
         )
     ) {
         Row(modifier = Modifier.padding(16.dp)) {
-
             Box(
                 modifier = Modifier
                     .size(100.dp)
@@ -51,34 +52,30 @@ fun StandardNewsCard(item: NewsItem) {
                 )
             }
 
-            Spacer(modifier = Modifier.width(12.dp)) // razmak između slike i teksta
+            Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.fillMaxWidth()) {
-
-                // Title Line 1
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colorScheme.onSurface
-                    )
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colorScheme.onSurface
+                )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Snippet
-                    Text(
-                        text = item.snippet,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colorScheme.onSurfaceVariant
-                    )
+                Text(
+                    text = item.snippet,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Source + Date
-                    Text(
-                        text = item.source + ' ' + item.publishedDate,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colorScheme.outline
-                    )
+                Text(
+                    text = item.source + ' ' + item.publishedDate,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colorScheme.outline
+                )
             }
         }
     }

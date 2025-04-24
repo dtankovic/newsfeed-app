@@ -1,42 +1,69 @@
 package etf.ri.rma.newsfeedapp.screen
 
-
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import etf.ri.rma.newsfeedapp.data.NewsData
-import etf.ri.rma.newsfeedapp.model.NewsItem
+import etf.ri.rma.newsfeedapp.model.FiltersState
+import java.text.SimpleDateFormat
+import java.util.*
 
 @Composable
-fun NewsFeedScreen() {
-    var izabranaKategorija by remember { mutableStateOf("Sve") }//pocinje sa svim vijestima
+fun NewsFeedScreen(navController: NavController, filters: FiltersState?, selectedCategoryFromDetails: String?)
+ {
+    var izabranaKategorija by remember { mutableStateOf(selectedCategoryFromDetails ?: filters?.category ?: "Sve") }
     val vijesti = NewsData.getAllNews()
 
-    val filtriraneVijesti = if (izabranaKategorija == "Sve") vijesti
-    else vijesti.filter { it.category == izabranaKategorija}
+    val inputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
 
-    Column(modifier = Modifier.fillMaxSize().padding(14.dp)) {
-        //selectedCategory je sada lista
+    val filtriraneVijesti = vijesti.filter { item ->
+        // Kategorija
+        val matchesCategory = izabranaKategorija == "Sve" || item.category == izabranaKategorija
+
+        // Datum
+        val matchesDate = filters?.let { filter ->
+            val date = try { inputFormat.parse(item.publishedDate) } catch (e: Exception) { null }
+            date != null &&
+                    (filter.startDate == null || !date.before(filter.startDate)) &&
+                    (filter.endDate == null || !date.after(filter.endDate))
+        } ?: true
+
+        // Neželjene riječi
+        val matchesWords = filters?.unwantedWords?.none { word ->
+            item.title.contains(word, ignoreCase = true) ||
+                    item.snippet.contains(word, ignoreCase = true)
+        } ?: true
+
+        matchesCategory && matchesDate && matchesWords
+    }
+
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .padding(14.dp)) {
+
         FilterChips(
-            selectedCategory = listOf(izabranaKategorija),
-            onCategorySelected = { izabranaKategorija += it }
+            selectedCategory = izabranaKategorija,
+            onCategorySelected = {
+                if (it == "Više filtera ...") {
+                    navController.navigate("/filters?category=$izabranaKategorija")
+                } else {
+                    izabranaKategorija = it
+                }
+            }
         )
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         if (filtriraneVijesti.isEmpty()) {
             MessageCard("Nema pronađenih vijesti u kategoriji $izabranaKategorija")
         } else {
-            NewsList(filtriraneVijesti)
+            NewsList(news = filtriraneVijesti, onItemClick = {
+                navController.currentBackStackEntry?.savedStateHandle?.set("selectedCategory", izabranaKategorija)
+                navController.navigate("/details/${it.id}")
+            })
         }
     }
 }
-
-
-
-
-
-

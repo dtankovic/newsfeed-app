@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
 @Composable
-fun NewsList(news: List<NewsItem>) {
+fun NewsList(news: List<NewsItem>, onItemClick: (NewsItem) -> Unit) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -24,8 +24,8 @@ fun NewsList(news: List<NewsItem>) {
             contentType = { item -> item.isFeatured }
         ) { item ->
             when {
-                item.isFeatured -> FeaturedNewsCard(item)
-                else -> StandardNewsCard(item)
+                item.isFeatured -> FeaturedNewsCard(item = item, onClick = { onItemClick(item) })
+                else -> StandardNewsCard(item = item, onClick = { onItemClick(item) })
             }
         }
     }

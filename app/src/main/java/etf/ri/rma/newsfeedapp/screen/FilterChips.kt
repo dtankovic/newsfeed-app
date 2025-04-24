@@ -9,9 +9,9 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun FilterChips(selectedCategory: List<String>, onCategorySelected: (List<String>) -> Unit) {
+fun FilterChips(selectedCategory: String, onCategorySelected: (String) -> Unit) {
     val kategorijeRed1 = listOf("Sve", "Politika", "Sport", "Nauka/tehnologija")
-    val kategorijeRed2 = listOf("Moda", "Biznis", "Oglasi")
+    val kategorijeRed2 = listOf("Moda", "Biznis", "Oglasi", "Više filtera ...")
     val listaChipova = mapOf(
         "Politika" to "filter_chip_pol",
         "Sport" to "filter_chip_spo",
@@ -20,20 +20,19 @@ fun FilterChips(selectedCategory: List<String>, onCategorySelected: (List<String
         "Kultura" to "filter_chip_kult",
         "Moda" to "filter_chip_moda",
         "Biznis" to "filter_chip_biz",
-        "Oglasi" to "filter_chip_ogl"
+        "Oglasi" to "filter_chip_ogl",
+        "Više filtera ..." to "filter_chip_more"
     )
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             kategorijeRed1.forEach { category ->
                 FilterChip(
-                    onClick = { onCategorySelected(selectedCategory) },
-                    selected = selectedCategory.contains(category),
+                    onClick = { onCategorySelected(category) },
+                    selected = selectedCategory == category && category != "Više filtera ...",
                     modifier = Modifier.semantics { this.testTag = listaChipova[category] ?: "" },
                     label = { Text(category) },
                     colors = FilterChipDefaults.filterChipColors(
@@ -45,14 +44,15 @@ fun FilterChips(selectedCategory: List<String>, onCategorySelected: (List<String
                 )
             }
         }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             kategorijeRed2.forEach { category ->
                 FilterChip(
-                    onClick = { onCategorySelected(selectedCategory) },
-                    selected = selectedCategory.contains(category),
+                    onClick = { onCategorySelected(category) },
+                    selected = selectedCategory == category && category != "Više filtera ...",
                     modifier = Modifier.semantics { this.testTag = listaChipova[category] ?: "" },
                     label = { Text(category) },
                     colors = FilterChipDefaults.filterChipColors(
