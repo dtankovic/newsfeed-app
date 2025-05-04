@@ -8,31 +8,45 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import etf.ri.rma.newsfeedapp.data.NewsData
 import etf.ri.rma.newsfeedapp.model.FiltersState
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import java.text.SimpleDateFormat
 import java.util.*
 
 @Composable
-fun NewsFeedScreen(navController: NavController, filters: FiltersState?, selectedCategoryFromDetails: String?)
- {
-    var izabranaKategorija by remember { mutableStateOf(selectedCategoryFromDetails ?: filters?.category ?: "Sve") }
-    val vijesti = NewsData.getAllNews()
+fun NewsFeedScreen(
+    navController: NavController? = null,
+    filters: FiltersState? = null,
+    selectedCategoryFromDetails: String? = null,
+    onMoreFiltersClick: (String) -> Unit = {}
+) {
+    // Kategorija kao reaktivna vrijednost iz SavedStateHandle
+    val savedStateHandle = navController?.currentBackStackEntry?.savedStateHandle
+    val initialCategory = selectedCategoryFromDetails ?: filters?.category ?: "Sve"
+    val izabranaKategorija by savedStateHandle
+        ?.getStateFlow("selectedCategory", initialCategory)
+        ?.collectAsState() ?: remember { mutableStateOf(initialCategory) }
 
+    // Preuzimanje ažuriranih filtera
+    val updatedFilters = savedStateHandle?.get<FiltersState>("filters") ?: filters
+
+    val vijesti = NewsData.getAllNews()
     val inputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
 
     val filtriraneVijesti = vijesti.filter { item ->
-        // Kategorija
         val matchesCategory = izabranaKategorija == "Sve" || item.category == izabranaKategorija
 
-        // Datum
-        val matchesDate = filters?.let { filter ->
+        val matchesDate = updatedFilters?.let { filter ->
             val date = try { inputFormat.parse(item.publishedDate) } catch (e: Exception) { null }
             date != null &&
                     (filter.startDate == null || !date.before(filter.startDate)) &&
                     (filter.endDate == null || !date.after(filter.endDate))
         } ?: true
 
-        // Neželjene riječi
-        val matchesWords = filters?.unwantedWords?.none { word ->
+        val matchesWords = updatedFilters?.unwantedWords?.none { word ->
             item.title.contains(word, ignoreCase = true) ||
                     item.snippet.contains(word, ignoreCase = true)
         } ?: true
@@ -48,9 +62,9 @@ fun NewsFeedScreen(navController: NavController, filters: FiltersState?, selecte
             selectedCategory = izabranaKategorija,
             onCategorySelected = {
                 if (it == "Više filtera ...") {
-                    navController.navigate("/filters?category=$izabranaKategorija")
+                    onMoreFiltersClick(izabranaKategorija)
                 } else {
-                    izabranaKategorija = it
+                    savedStateHandle?.set("selectedCategory", it)
                 }
             }
         )
@@ -61,8 +75,8 @@ fun NewsFeedScreen(navController: NavController, filters: FiltersState?, selecte
             MessageCard("Nema pronađenih vijesti u kategoriji $izabranaKategorija")
         } else {
             NewsList(news = filtriraneVijesti, onItemClick = {
-                navController.currentBackStackEntry?.savedStateHandle?.set("selectedCategory", izabranaKategorija)
-                navController.navigate("/details/${it.id}")
+                savedStateHandle?.set("selectedCategory", izabranaKategorija)
+                navController?.navigate("/details/${it.id}")
             })
         }
     }

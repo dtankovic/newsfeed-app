@@ -1,5 +1,3 @@
-// File: etf/ri/rma/newsfeedapp/MainActivity.kt
-
 package etf.ri.rma.newsfeedapp
 
 import android.os.Bundle
@@ -33,7 +31,16 @@ class MainActivity : ComponentActivity() {
                         composable("/") { backStackEntry ->
                             val filters = backStackEntry.savedStateHandle.get<FiltersState>("filters")
                             val selectedCategory = backStackEntry.savedStateHandle.get<String>("selectedCategory")
-                            NewsFeedScreen(navController = navController, filters = filters, selectedCategoryFromDetails = selectedCategory)
+                            NewsFeedScreen(
+                                navController = navController,
+                                filters = filters,
+                                selectedCategoryFromDetails = selectedCategory,
+                                onMoreFiltersClick = { currentCategory ->
+                                    // ⬅️ Ovo dodaje selektovanu kategoriju prije otvaranja /filters
+                                    navController.currentBackStackEntry?.savedStateHandle?.set("selectedCategory", currentCategory)
+                                    navController.navigate("/filters")
+                                }
+                            )
                         }
                         composable("/filters") {
                             FilterScreen(navController = navController)
@@ -43,7 +50,6 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("id") { defaultValue = "" })
                         ) { backStackEntry ->
                             val id = backStackEntry.arguments?.getString("id") ?: ""
-                            //println("🧭 STIGAO U DETAILS ZA ID: $id")
                             NewsDetailsScreen(navController = navController, id = id)
                         }
                     }

@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
@@ -33,7 +35,11 @@ fun FilterChips(selectedCategory: String, onCategorySelected: (String) -> Unit) 
                 FilterChip(
                     onClick = { onCategorySelected(category) },
                     selected = selectedCategory == category && category != "Više filtera ...",
-                    modifier = Modifier.semantics { this.testTag = listaChipova[category] ?: "" },
+                    modifier = Modifier
+                        .semantics {
+                            this.selected = (selectedCategory == category && category != "Više filtera ...")
+                        }
+                        .testTag(listaChipova[category] ?: ""),
                     label = { Text(category) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -53,7 +59,11 @@ fun FilterChips(selectedCategory: String, onCategorySelected: (String) -> Unit) 
                 FilterChip(
                     onClick = { onCategorySelected(category) },
                     selected = selectedCategory == category && category != "Više filtera ...",
-                    modifier = Modifier.semantics { this.testTag = listaChipova[category] ?: "" },
+                    modifier = Modifier
+                        .semantics {
+                            this.selected = (selectedCategory == category && category != "Više filtera ...")
+                        }
+                        .testTag(listaChipova[category] ?: ""),
                     label = { Text(category) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,

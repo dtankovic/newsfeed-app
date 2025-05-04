@@ -19,7 +19,7 @@ import etf.ri.rma.newsfeedapp.R
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
 @Composable
-fun FeaturedNewsCard(item: NewsItem, onClick: () -> Unit) {
+fun FeaturedNewsCard(item: NewsItem, onClick: () -> Unit = {}) {
     val colors = MaterialTheme.colorScheme
 
     Card(

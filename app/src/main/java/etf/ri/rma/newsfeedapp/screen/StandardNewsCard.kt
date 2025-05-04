@@ -21,7 +21,7 @@ import etf.ri.rma.newsfeedapp.R
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
 @Composable
-fun StandardNewsCard(item: NewsItem, onClick: () -> Unit) {
+fun StandardNewsCard(item: NewsItem, onClick: () -> Unit = {}) {
     val colorScheme = MaterialTheme.colorScheme
 
     Card(

@@ -24,12 +24,11 @@ fun FilterScreen(navController: NavController) {
 
     val backStackEntry = navController.previousBackStackEntry
     val previousFilters = backStackEntry?.savedStateHandle?.get<FiltersState>("filters")
+    val initialCategory = backStackEntry?.savedStateHandle?.get<String>("selectedCategory")
+        ?: previousFilters?.category
+        ?: "Sve"
 
-    val initialCategory = navController.currentBackStackEntry?.arguments?.getString("category") ?: "Sve"
-
-    var selectedCategory by remember {
-        mutableStateOf(previousFilters?.category?.takeIf { it != "Više filtera ..." } ?: initialCategory)
-    }
+    var selectedCategory by remember { mutableStateOf(initialCategory) }
     var startDate by remember { mutableStateOf(previousFilters?.startDate) }
     var endDate by remember { mutableStateOf(previousFilters?.endDate) }
     var showPicker by remember { mutableStateOf(false) }
@@ -37,10 +36,13 @@ fun FilterScreen(navController: NavController) {
     var unwantedWords by remember { mutableStateOf(previousFilters?.unwantedWords ?: setOf()) }
 
     val selectedRange = if (startDate != null && endDate != null) {
-        "${formatterDisplay.format(startDate!!)};${formatterDisplay.format(endDate!!)}"
+        "${formatterDisplay.format(startDate!!)} - ${formatterDisplay.format(endDate!!)}"
     } else "Odaberite opseg datuma"
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .padding(16.dp)) {
+
         FilterChips(
             selectedCategory = selectedCategory,
             onCategorySelected = { selectedCategory = it }
@@ -117,13 +119,25 @@ fun FilterScreen(navController: NavController) {
 
         Button(
             onClick = {
+                // Sačuvaj odabranu kategoriju i filtere
                 val filterState = FiltersState(selectedCategory, startDate, endDate, unwantedWords)
                 navController.previousBackStackEntry?.savedStateHandle?.set("filters", filterState)
+                navController.previousBackStackEntry?.savedStateHandle?.set("selectedCategory", selectedCategory) // <-- Sačuvaj kategoriju
+
+                // Vratimo se na prethodni ekran
                 navController.popBackStack()
             },
             modifier = Modifier.testTag("filter_apply_button")
         ) {
             Text("Primijeni filtere")
+        }
+
+        Button(
+            onClick = {
+                navController.popBackStack()
+            }
+        ) {
+            Text("Nazad")
         }
     }
 }
