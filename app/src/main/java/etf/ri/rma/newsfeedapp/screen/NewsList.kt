@@ -20,7 +20,7 @@ fun NewsList(news: List<NewsItem>, onItemClick: (NewsItem) -> Unit) {
     ) {
         items(
             items = news,
-            key = { item -> item.id },
+            key = { item -> item.uuid },
             contentType = { item -> item.isFeatured }
         ) { item ->
             when {

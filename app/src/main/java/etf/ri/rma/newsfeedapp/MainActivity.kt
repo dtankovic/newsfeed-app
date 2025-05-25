@@ -1,5 +1,7 @@
 package etf.ri.rma.newsfeedapp
 
+import NewsDetailsScreen
+import NewsFeedScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,8 +14,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import etf.ri.rma.newsfeedapp.screen.FilterScreen
-import etf.ri.rma.newsfeedapp.screen.NewsFeedScreen
-import etf.ri.rma.newsfeedapp.screen.NewsDetailsScreen
 import etf.ri.rma.newsfeedapp.model.FiltersState
 import etf.ri.rma.newsfeedapp.ui.theme.NewsFeedAppTheme
 

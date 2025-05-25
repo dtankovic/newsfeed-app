@@ -6,31 +6,116 @@ import java.util.*
 object NewsData {
     fun getAllNews(): List<NewsItem> {
         return listOf(
-            NewsItem("vijest1", "Komšić prisustvuje ceremoniji otvaranja 4. Antalijskog diplomatskog foruma", "Član Predsjedništva Bosne i Hercegovine Željko prisustvuje ceremoniji otvaranja 4. Antalijskog diplomatskog foruma.\n", null, "Politika", true, "Source1", "01-04-2025"),
-            NewsItem("vijest2", "Liverpool potvrdio velike vijesti: Mohamed Salah je potpisao novi ugovor", "Liverpool je danas potvrdio velike vijesti koje su najavljene prije dva dana, kada su brojni pouzdani izvori objavili da će Mohamed Salah potpisati novi ugovor i ostati na Anfieldu.", null, "Sport", false, "Source2", "11-04-2025"),
-            NewsItem("vijest3", "\"The Last of Us Complete\" dostupan za PS5, kolekcionarsko izdanje dolazi u julu", "Naughty Dog je objavio izlazak paketa The Last of Us Complete, koji donosi kompletno iskustvo obje igre iz serijala — The Last of Us Part I i The Last of Us Part II Remastered — na jednome mjestu za PlayStation 5.", null, "Nauka/tehnologija", true, "Source3", "11-04-2025"),
-            NewsItem("vijest4", "Horor u Južnoj Americi: Transporter pregazio dječaka i djevojku uoči utakmice, navijači izazvali prekid", "Pravi horor odvijao se protekle noći na utakmici čileanskog Colo Cola i brazilske Fortaleze, klubova koji su se sastali u drugom kolu južnoameričkog Copa Libertadoresa.", null, "Sport", false, "Source4", "2025-04-02"),
-            NewsItem("vijest5", "Uk: Hapšenje Mesihović je drastično promijenilo planove rekonstrukcije Vlade KS, bit će poskupljenja vode", "Nihad Uk, premijer Kantona Sarajevo je komentarisao hapšenje kantonalne ministrice Adne Mesihović i njene pomoćnice Dženite Viteškić, ali je ujedno i potvrdio da će doći do poskupljenja vode.", null, "Politika", false, "Source5", "11-04-2025"),
-            NewsItem("vijest6", "ProCredit Bank i EBRD potpisali ugovor za novu fazu Go Digital in the Western Balkans programa", "ProCredit Bank d.d. Sarajevo i Evropska banka za obnovu i razvoj (EBRD) potpisali su danas, u petak 11. aprila, u Sarajevu ugovor o novoj kreditnoj liniji vrijednoj 3 miliona eura, u okviru programa Go Digital in the Western Balkans.", null, "Biznis", false, "Source6", "09-04-2025"),
-            NewsItem("vijest7", "Novi projekt modnog brenda Mothershands: Spoj pletenih komada i umjetne inteligencije", "U svijetu gdje se moda često svodi na prolazne trendove, rijetki su brendovi koji pričaju istinsku, emotivnu i društveno značajnu priču. Mothershands je jedan od njih.", null, "Moda", true, "Source7", "10-04-2025"),
-            NewsItem("vijest8", "Dončić se pojavio u prodavnici u Dallasu i neočekivanom ulogom oduševio sve, radio je kao kasir", "Slovenački košarkaški superstar Luka Dončić prije dvije noći prvi put je gostovao u Dallasu, gdje je sa Los Angeles Lakersima igrao meč protiv Mavericksa i propisno ih razbio svojom fantastičnom partijom.", null, "Sport", false, "Source8", "03-04-2025"),
-            NewsItem("vijest9", "Naslov 9", "Kratki opis 9", null, "Kultura", false, "Source9", "03-04-2025"),
-            NewsItem("vijest10", "Historijski trenutak: Dino Beganović debitovao u Formuli 1, vozio je Ferrari na treningu za VN Bahreina", "Švedsko-bosanskohercegovački vozač Dino Beganović je danas prvi put nastupio u Formuli 1 vozeći bolid Ferrarija na prvom zvaničnom treningu za Veliku nagradu Bahreina.", null, "Sport", false, "Source10", "04-04-2025"),
-            NewsItem("vijest11", "WhatsApp uveo niz noviteta: Kvalitetniji videopozivi, transkripti glasovnih poruka...", "WhatsApp konstantno testira nove funkcije putem svojih beta kanala, a obično je potrebno nekoliko mjeseci da one dođu do svih korisnika. Sada je ova aplikacija dobila više noviteta u istom trenutku.", null, "Nauka/tehnologija", true, "Source11", "11-04-2025"),
-            NewsItem("vijest12", "Zakazane sjednice Nezavisnog odbora: U utorak intervjui i utvrđivanje rang liste kandidata za zamjenika direktora SIPA-e", "U utorak, 15. aprila, bit će održana 47. sjednica Nezavisnog odbora na kojoj će biti obavljeni intervjui s kandidatima koji ispunjavaju uvjete javnog konkursa za izbor zamjenika direktora Državne agencije za istrage i zaštitu (SIPA). ", null, "Politika", false, "Source12", "04-04-2025"),
-            NewsItem("vijest13", "Zlato je dostiglo najviši nivo, dok dolar slabi uz cijene nafte: \"Prešli smo na brigu o likvidnosti\"", "Američki dolar je oslabio u petak jer je nestalan carinski režim američkog predsjednika Donalda Trumpa povećao globalnu ekonomsku neizvjesnost i pokrenuo \"bijeg u zlato\".", null, "Biznis", false, "Source13", "04-04-2025"),
-            NewsItem("vijest14", "Moda ponekad boli: Američka glumica nosila haljinu koja izgleda kao da je napravljena od stakla", "Američka glumica Jenna Ortega je tokom gostovanja u \"The Late Show with Stephen Colbert\" privukla pažnju haljinom koja izgleda kao da je napravljena od stakla.", null, "Moda", false, "Source14", "04-04-2025"),
-            NewsItem("vijest15", "Naslov 15", "Kratki opis 15", null, "Kultura", false, "Source15", "04-04-2025"),
-            NewsItem("vijest16", "Svjetsko prvenstvo 2030. godine bi se moglo igrati sa čak 64 reprezentacije", "Predsjednik Južnoameričke nogometne konfederacije (CONMEBOL) Alejandro Dominguez je predložio da se Svjetsko prvenstvo 2030. godine proširi na čak 64 reprezentacije.", null, "Sport", true, "Source16", "11-04-2025"),
-            NewsItem("vijest17", "Nike kreirao patike inspirisane igrom GoldenEye 007, brzo su rasprodane", "Prije gotovo 27 godina se pojavila igra GoldenEye 007, jedna od najboljih \"pucačina\" ikada te je odmah postala hit na konzoli Nintendo 64. Nike je nedavno odao počast jednom od najboljih naslova iz serije 007 dizajnirajući specijalne patike, koje su već rasprodane.", null, "Nauka/tehnologija", false, "Source17", "05-04-2025"),
-            NewsItem("vijest18", "Vlada FBiH: Više od 13 miliona KM za oblast socijalne zaštite", "Vlada Federacije Bosne i Hercegovine je na današnjoj telefonskoj sjednici na prijedlog Federalnog ministarstva rada i socijalne politike donijela odluke o usvajanju deset programa utroška sredstava s kriterijima raspodjele, u ukupnom iznosu od 13.160.000 KM. ", null, "Politika", false, "Source18", "11-04-2025"),
-            NewsItem("vijest19", "Jeste li čuli za S&P 500, Nasdaq i Dow? Skraćenice koje investitori ovih dana posmatraju s velikom zebnjom", "Otkako je predsjednik SAD-a Donald Trump donio odluku o nametanju carina, turbulencije na berzama postale su tema broj 1 širom svijeta, a svijet s naročitom pažnjom posmatra sve ono što se na berzi dešava upravo u Sjedinjenim Američkim Državama.", null, "Biznis", true, "Source19", "05-04-2025"),
-            NewsItem("vijest20", "U svemiru napravljen prvi rendgenski snimak ljudske ruke", "Medicinski rendgenski snimak ljudske ruke uspješno je napravljen u svemiru prvi put u historiji.", null, "Nauka/tehnologija", false, "Source20", "05-04-2025"),
-            NewsItem("vijest21", "Općina Novo Sarajevo o hapšenju njihovog uposlenika: Nema mjesta za nezakonite radnje", "Povodom hapšenja uposlenika Općine Novo Sarajevo i predsjednika Komisije za procjenu vrijednosti nekretnina Općine Novo Sarajevo Senjina Radoovića, zbog sumnje na primanje mita, Općina Novo Sarajevo izdala je saopćenje.", null, "Politika", true, "Source21", "06-04-2025"),
-            NewsItem("vijest22", "Goražde će biti domaćin kvalifikacione utakmice odbojkaških reprezentacija BiH i Crne Gore", "Odbojkaškom klubu Goražde povjerena je organizacija odigravanja ženske odbojkaške utakmice reprezentacija BiH i Crne Gore u okviru kvalifikacija za Evropsko prvenstvo 2026. godine.", null, "Sport", false, "Source22", "11-04-2025"),
-            NewsItem("vijest23", "ŽFBiH i Općina Ilidža planiraju izgradnju modernih željezničkih stajališta", "Načelnik općine Ilidža Nermin Muzur (NiP) sastao se s delegacijom Željeznica Federacije Bosne i Hercegovine (ŽFBiH), koju je predvodio izvršni direktor Anel Topalović.", null, "Biznis", false, "Source23", "06-04-2025"),
-            NewsItem("vijest24", "Kim je nakon Oscara zaradila titulu najvećeg modnog promašaja: Njenu haljinu porede s toalet papirom", "Kim Kardashian bila je gošća Vanity Fair zabave koja je pratila Oscare, a nakon održane zabave i dodjele nagrada stekla je \"titulu\" najvećeg modnog promašaja događaja zahvaljujući bijeloj zgužvanoj haljini.", null, "Moda", false, "Source24", "06-04-2025"),
-            NewsItem("vijest25", "Sarajevo i Zrinjski večeras oslabljeni igraju derbi na Koševu, Mostarci pod velikim pritiskom", "Nogometni šampionat Bosne i Hercegovine bit će nastavljen večeras s dvije utakmice 25. kola WWin lige, a na teren će oba tima koja se bore za šampionski naslov - Zrinjski i Borac.", null, "Sport", false, "Source25", "11-04-2025")
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "NASA otkrila novi egzoplanet sličan Zemlji",
+                snippet = "NASA je potvrdila postojanje novog egzoplaneta koji se nalazi u naseljivoj zoni svoje zvijezde.",
+                imageUrl = "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/14235/production/_100058428_mediaitem100058424.jpg",
+                category = "Nauka/tehnologija",
+                isFeatured = true,
+                source = "NASA",
+                publishedDate = "2025-05-20",
+                imageTags = arrayListOf("svemir", "planeta", "NASA")
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Apple predstavio novi iPhone SE 2025",
+                snippet = "Apple je lansirao novi iPhone SE s unaprijeđenim A18 čipom i boljom kamerom.",
+                imageUrl = "https://cdn.pixabay.com/photo/2015/04/23/22/00/new-year-background-736885_1280.jpg",
+                category = "Nauka/tehnologija",
+                isFeatured = true,
+                source = "TechCrunch",
+                publishedDate = "2025-04-10",
+                imageTags = arrayListOf("telefon", "apple", "iphone")
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Svjetsko prvenstvo u košarci: BiH protiv Srbije",
+                snippet = "Dramatična utakmica između reprezentacija BiH i Srbije na SP-u u Manili.",
+                imageUrl = "https://cdn.pixabay.com/photo/2024/05/26/10/15/bird-8788491_1280.jpg",
+                category = "Sport",
+                isFeatured = false,
+                source = "Klix",
+                publishedDate = "2025-05-15",
+                imageTags = arrayListOf("košarka", "reprezentacija", "utakmica")
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Inflacija u BiH pala na najniži nivo u 2 godine",
+                snippet = "Cijene osnovnih životnih namirnica stabilizirane su u prvom kvartalu.",
+                imageUrl = "https://www.mdxblog.io/images/posts/how-to-use-images/grass-tree-sky.jpg",
+                category = "Biznis",
+                isFeatured = false,
+                source = "BiznisInfo",
+                publishedDate = "2025-03-12",
+                imageTags = arrayListOf("ekonomija", "inflacija", "trgovina")
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Nova istraživanja u borbi protiv dijabetesa",
+                snippet = "Naučnici iz Švedske razvili su novu metodu za kontrolu šećera u krvi.",
+                imageUrl = "https://static.vecteezy.com/system/resources/thumbnails/036/324/708/small/ai-generated-picture-of-a-tiger-walking-in-the-forest-photo.jpg",
+                category = "Sport",
+                isFeatured = false,
+                source = "ScienceAlert",
+                publishedDate = "2025-02-20",
+                imageTags = arrayListOf("zdravlje", "dijabetes", "istraživanje")
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Dodijeljene Oscari 2025: Velika noć za evropski film",
+                snippet = "Francuski film 'Lumière' odnio je 5 nagrada, uključujući najbolji film.",
+                imageUrl = "https://www.industrialempathy.com/img/remote/ZiClJf-1920w.jpg",
+                category = "Moda",
+                isFeatured = true,
+                source = "BBC",
+                publishedDate = "2025-03-28",
+                imageTags = arrayListOf("film", "oscari", "evropa")
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Putovanje vozom kroz Italiju ponovo u modi",
+                snippet = "Sve više turista bira voz kao najromantičniji način putovanja.",
+                imageUrl = "https://helpx.adobe.com/content/dam/help/en/photoshop/using/convert-color-image-black-white/jcr_content/main-pars/before_and_after/image-before/Landscape-Color.jpg",
+                category = "Oglasi",
+                isFeatured = false,
+                source = "Conde Nast",
+                publishedDate = "2025-04-08",
+                imageTags = arrayListOf("voz", "putovanje", "italija")
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "U Sarajevu otvoren prvi 100% veganski restoran",
+                snippet = "Restoran 'Zelenilo' nudi samo biljnu ishranu, bez kompromisa.",
+                imageUrl = "https://i0.wp.com/picjumbo.com/wp-content/uploads/beautiful-fall-nature-scenery-free-image.jpeg?w=600&quality=80",
+                category = "Moda",
+                isFeatured = false,
+                source = "Avaz",
+                publishedDate = "2025-05-01",
+                imageTags = arrayListOf("vegan", "restoran", "biljna ishrana")
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Novo otkriće u kvantnoj fizici",
+                snippet = "Fizičari sa MIT-a dokazali postojanje 'tamne energije' u kontrolisanim uslovima.",
+                imageUrl = "https://imgv3.fotor.com/images/slider-image/A-clear-image-of-a-woman-wearing-red-sharpened-by-Fotors-image-sharpener.jpg",
+                category = "Politika",
+                isFeatured = false,
+                source = "MIT News",
+                publishedDate = "2025-04-05",
+                imageTags = arrayListOf("kvantna fizika", "energija", "istraživanje")
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Zelenski u posjeti Briselu: Fokus na obnovu infrastrukture",
+                snippet = "Ukrajinski predsjednik susreo se sa EU liderima u cilju dogovora o pomoći.",
+                imageUrl = "https://www.wearegecko.co.uk/media/50316/mountain-3.jpg",
+                category = "Politika",
+                isFeatured = false,
+                source = "BBC",
+                publishedDate = "2025-05-22",
+                imageTags = arrayListOf("zelenski", "brisel", "politika")
+            )
         )
     }
 }

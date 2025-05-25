@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import etf.ri.rma.newsfeedapp.R
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
@@ -42,12 +43,12 @@ fun StandardNewsCard(item: NewsItem, onClick: () -> Unit = {}) {
                     .background(colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.vijesti2),
-                    contentDescription = "Image placeholder",
+                AsyncImage(
+                    model = item.imageUrl,
+                    contentDescription = "News image",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .height(100.dp)
+                        .height(200.dp)
                         .fillMaxWidth()
                 )
             }

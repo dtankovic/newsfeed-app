@@ -1,20 +1,20 @@
 package etf.ri.rma.newsfeedapp.screen
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import coil.compose.rememberAsyncImagePainter
+import coil.request.ImageRequest
+import coil.transform.RoundedCornersTransformation
 import etf.ri.rma.newsfeedapp.R
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
@@ -33,18 +33,21 @@ fun FeaturedNewsCard(item: NewsItem, onClick: () -> Unit = {}) {
         )
     ) {
         Column {
-            Image(
-                painter = painterResource(id = R.drawable.vijesti1),
-                contentDescription = "Image placeholder",
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(item.imageUrl ?: "")
+                    .crossfade(true)
+                    .error(R.drawable.vijesti1)
+                    .placeholder(R.drawable.vijesti1)
+                    .build(),
+                contentDescription = "News image",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .height(200.dp)
                     .fillMaxWidth()
             )
 
-            Column {
-                Spacer(modifier = Modifier.height(18.dp))
-
+            Column(modifier = Modifier.padding(12.dp)) {
                 Text(
                     text = item.title,
                     style = MaterialTheme.typography.bodyLarge.copy(
@@ -53,7 +56,7 @@ fun FeaturedNewsCard(item: NewsItem, onClick: () -> Unit = {}) {
                     color = colors.onSurface
                 )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
                     text = item.snippet,
@@ -61,7 +64,7 @@ fun FeaturedNewsCard(item: NewsItem, onClick: () -> Unit = {}) {
                     color = colors.onSurfaceVariant
                 )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
                     text = item.source + ' ' + item.publishedDate,
@@ -71,4 +74,5 @@ fun FeaturedNewsCard(item: NewsItem, onClick: () -> Unit = {}) {
             }
         }
     }
+    println("SLIKA URL: ${item.imageUrl}")
 }

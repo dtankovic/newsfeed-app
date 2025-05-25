@@ -1,20 +1,15 @@
-package etf.ri.rma.newsfeedapp.screen
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import etf.ri.rma.newsfeedapp.data.NewsData
 import etf.ri.rma.newsfeedapp.model.FiltersState
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import java.text.SimpleDateFormat
-import java.util.*
+import etf.ri.rma.newsfeedapp.model.NewsItem
+import etf.ri.rma.newsfeedapp.screen.FilterChips
+import etf.ri.rma.newsfeedapp.screen.MessageCard
+import etf.ri.rma.newsfeedapp.screen.NewsList
+import kotlinx.coroutines.launch
 
 @Composable
 fun NewsFeedScreen(
@@ -23,41 +18,36 @@ fun NewsFeedScreen(
     selectedCategoryFromDetails: String? = null,
     onMoreFiltersClick: (String) -> Unit = {}
 ) {
-    // Kategorija kao reaktivna vrijednost iz SavedStateHandle
+    val coroutineScope = rememberCoroutineScope()
     val savedStateHandle = navController?.currentBackStackEntry?.savedStateHandle
     val initialCategory = selectedCategoryFromDetails ?: filters?.category ?: "Sve"
     val izabranaKategorija by savedStateHandle
         ?.getStateFlow("selectedCategory", initialCategory)
         ?.collectAsState() ?: remember { mutableStateOf(initialCategory) }
 
-    // Preuzimanje ažuriranih filtera
-    val updatedFilters = savedStateHandle?.get<FiltersState>("filters") ?: filters
+    val vijesti = remember { mutableStateListOf<NewsItem>() }
+    val (loading, setLoading) = remember { mutableStateOf(false) }
 
-    val vijesti = NewsData.getAllNews()
-    val inputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+    LaunchedEffect(izabranaKategorija) {
+        setLoading(true)
+        if (izabranaKategorija != "Sve") {
+            val fetched = NewsDAO.getTopStoriesByCategory(izabranaKategorija.lowercase())
+            val stare: List<NewsItem> = NewsDAO.getAllStories().filter { it.category == izabranaKategorija }
+            val nove = fetched.filterNot { stare.any { s -> s.uuid == it.uuid } }
 
-    val filtriraneVijesti = vijesti.filter { item ->
-        val matchesCategory = izabranaKategorija == "Sve" || item.category == izabranaKategorija
-
-        val matchesDate = updatedFilters?.let { filter ->
-            val date = try { inputFormat.parse(item.publishedDate) } catch (e: Exception) { null }
-            date != null &&
-                    (filter.startDate == null || !date.before(filter.startDate)) &&
-                    (filter.endDate == null || !date.after(filter.endDate))
-        } ?: true
-
-        val matchesWords = updatedFilters?.unwantedWords?.none { word ->
-            item.title.contains(word, ignoreCase = true) ||
-                    item.snippet.contains(word, ignoreCase = true)
-        } ?: true
-
-        matchesCategory && matchesDate && matchesWords
+            val combined = (fetched + stare).distinctBy { it.uuid }.map {
+                it.copy(isFeatured = fetched.any { f -> f.uuid == it.uuid })
+            }
+            vijesti.clear()
+            vijesti.addAll(combined)
+        } else {
+            vijesti.clear()
+            vijesti.addAll(NewsDAO.getAllStories())
+        }
+        setLoading(false)
     }
 
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .padding(14.dp)) {
-
+    Column(modifier = Modifier.fillMaxSize().padding(14.dp)) {
         FilterChips(
             selectedCategory = izabranaKategorija,
             onCategorySelected = {
@@ -69,14 +59,14 @@ fun NewsFeedScreen(
             }
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        if (filtriraneVijesti.isEmpty()) {
-            MessageCard("Nema pronađenih vijesti u kategoriji $izabranaKategorija")
+        if (loading) {
+            CircularProgressIndicator()
+        } else if (vijesti.isEmpty()) {
+            MessageCard("Nema pronađenih vijesti")
         } else {
-            NewsList(news = filtriraneVijesti, onItemClick = {
+            NewsList(news = vijesti, onItemClick = {
                 savedStateHandle?.set("selectedCategory", izabranaKategorija)
-                navController?.navigate("/details/${it.id}")
+                navController?.navigate("/details/${it.uuid}")
             })
         }
     }
