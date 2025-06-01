@@ -16,10 +16,21 @@ import androidx.navigation.navArgument
 import etf.ri.rma.newsfeedapp.screen.FilterScreen
 import etf.ri.rma.newsfeedapp.model.FiltersState
 import etf.ri.rma.newsfeedapp.ui.theme.NewsFeedAppTheme
+import etf.ri.rma.newsfeedapp.data.network.ImagaDAO
+import etf.ri.rma.newsfeedapp.data.network.NewsDAO
+import etf.ri.rma.newsfeedapp.data.network.TestS3PripremljenRetrofit
+import okhttp3.OkHttpClient
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // ✅ Priprema Retrofit DAO instanci
+        val retrofitHelper = TestS3PripremljenRetrofit()
+        val client = OkHttpClient.Builder().build()
+        val newsDAO: NewsDAO = retrofitHelper.getNewsDAOwithBaseURL("https://example.com/", client)
+        val imageDAO: ImagaDAO = retrofitHelper.getImaggaDAOwithBaseURL("https://example.com/", client)
+
         setContent {
             NewsFeedAppTheme {
                 val navController = rememberNavController()
@@ -29,15 +40,22 @@ class MainActivity : ComponentActivity() {
                 ) {
                     NavHost(navController = navController, startDestination = "/") {
                         composable("/") { backStackEntry ->
-                            val filters = backStackEntry.savedStateHandle.get<FiltersState>("filters")
-                            val selectedCategory = backStackEntry.savedStateHandle.get<String>("selectedCategory")
+                            val filters =
+                                backStackEntry.savedStateHandle.get<FiltersState>("filters")
+                            val selectedCategory =
+                                backStackEntry.savedStateHandle.get<String>("selectedCategory")
+                            val newsDAO = NewsDAO() // instanca
+
                             NewsFeedScreen(
                                 navController = navController,
                                 filters = filters,
                                 selectedCategoryFromDetails = selectedCategory,
+                                newsDAO = newsDAO, // prosljeđuješ DAO
                                 onMoreFiltersClick = { currentCategory ->
-                                    // ⬅️ Ovo dodaje selektovanu kategoriju prije otvaranja /filters
-                                    navController.currentBackStackEntry?.savedStateHandle?.set("selectedCategory", currentCategory)
+                                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                                        "selectedCategory",
+                                        currentCategory
+                                    )
                                     navController.navigate("/filters")
                                 }
                             )
@@ -50,7 +68,12 @@ class MainActivity : ComponentActivity() {
                             arguments = listOf(navArgument("id") { defaultValue = "" })
                         ) { backStackEntry ->
                             val id = backStackEntry.arguments?.getString("id") ?: ""
-                            NewsDetailsScreen(navController = navController, id = id)
+                            NewsDetailsScreen(
+                                navController = navController,
+                                id = id,
+                                newsDAO = newsDAO,
+                                imageDAO = imageDAO
+                            )
                         }
                     }
                 }

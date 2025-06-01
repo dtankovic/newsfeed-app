@@ -4,18 +4,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import etf.ri.rma.newsfeedapp.data.network.NewsDAO
 import etf.ri.rma.newsfeedapp.model.FiltersState
 import etf.ri.rma.newsfeedapp.model.NewsItem
 import etf.ri.rma.newsfeedapp.screen.FilterChips
 import etf.ri.rma.newsfeedapp.screen.MessageCard
 import etf.ri.rma.newsfeedapp.screen.NewsList
-import kotlinx.coroutines.launch
 
 @Composable
 fun NewsFeedScreen(
     navController: NavController? = null,
     filters: FiltersState? = null,
     selectedCategoryFromDetails: String? = null,
+    newsDAO: NewsDAO, // ✅ dodan parametar
     onMoreFiltersClick: (String) -> Unit = {}
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -31,9 +32,9 @@ fun NewsFeedScreen(
     LaunchedEffect(izabranaKategorija) {
         setLoading(true)
         if (izabranaKategorija != "Sve") {
-            val fetched = NewsDAO.getTopStoriesByCategory(izabranaKategorija.lowercase())
-            val stare: List<NewsItem> = NewsDAO.getAllStories().filter { it.category == izabranaKategorija }
-            val nove = fetched.filterNot { stare.any { s -> s.uuid == it.uuid } }
+            val fetched = newsDAO.getTopStoriesByCategory(izabranaKategorija.lowercase())
+            val stare: List<NewsItem> = newsDAO.getAllStories().filter { it.category == izabranaKategorija }
+            val nove = fetched.filterNot { nov -> stare.any { stara -> stara.uuid == nov.uuid } }
 
             val combined = (fetched + stare).distinctBy { it.uuid }.map {
                 it.copy(isFeatured = fetched.any { f -> f.uuid == it.uuid })
@@ -42,7 +43,7 @@ fun NewsFeedScreen(
             vijesti.addAll(combined)
         } else {
             vijesti.clear()
-            vijesti.addAll(NewsDAO.getAllStories())
+            vijesti.addAll(newsDAO.getAllStories())
         }
         setLoading(false)
     }
