@@ -12,33 +12,26 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import etf.ri.rma.newsfeedapp.data.network.ImagaDAO
-import etf.ri.rma.newsfeedapp.data.network.NewsDAO
+import etf.ri.rma.newsfeedapp.data.ImageDAO
+import etf.ri.rma.newsfeedapp.data.NewsDAO
 import etf.ri.rma.newsfeedapp.model.NewsItem
 import kotlinx.coroutines.launch
 
 @Composable
-fun NewsDetailsScreen(
-    navController: NavController,
-    id: String,
-    newsDAO: NewsDAO,
-    imageDAO: ImagaDAO
-) {
+fun NewsDetailsScreen(navController: NavController, id: String) {
+    val news: NewsItem? = remember { NewsDAO.getAllStories().find { it.uuid == id } }
     val coroutineScope = rememberCoroutineScope()
-    var news by remember { mutableStateOf<NewsItem?>(null) }
     var related by remember { mutableStateOf<List<NewsItem>>(emptyList()) }
     var tags by remember { mutableStateOf<List<String>>(emptyList()) }
 
     LaunchedEffect(id) {
-        news = newsDAO.getAllStories().find { it.uuid == id }
-
         news?.let { item ->
             if (related.isEmpty()) {
-                related = newsDAO.getSimilarStories(item.uuid)
+                related = NewsDAO.getSimilarStories(item.uuid)
             }
             item.imageUrl?.let { url ->
                 if (item.imageTags.isEmpty()) {
-                    tags = imageDAO.getTags(url)
+                    tags = ImageDAO.getTags(url)
                     item.imageTags.addAll(tags)
                 } else {
                     tags = item.imageTags
@@ -107,5 +100,7 @@ fun NewsDetailsScreen(
         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
             Text("Greška: Vijest nije pronađena.")
         }
+
     }
+
 }

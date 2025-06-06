@@ -1,33 +1,25 @@
-package etf.ri.rma.newsfeedapp.data.network
+package etf.ri.rma.newsfeedapp.data
 
-import etf.ri.rma.newsfeedapp.data.network.api.ImagaApiService
-import etf.ri.rma.newsfeedapp.exceptions.InvalidImageURLException
+import etf.ri.rma.newsfeedapp.data.network.api.ImageApiService
+import etf.ri.rma.newsfeedapp.data.network.exception.InvalidImageURLException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class ImagaDAO(private var apiService: ImagaApiService? = null) {
-
+object ImageDAO {
     private val tagsCache = mutableMapOf<String, List<String>>()
-
-    fun setApiService(service: ImagaApiService) {
-        this.apiService = service
-    }
+    private val imageTagService = WebImageTaggingService() // zamijeni sa pravim servisom
+    private lateinit var apiService: ImageApiService
 
     suspend fun getTags(imageURL: String): List<String> = withContext(Dispatchers.IO) {
-        // validacija URL-a
         if (!imageURL.startsWith("http")) throw InvalidImageURLException("Neispravan URL: $imageURL")
-
         tagsCache[imageURL]?.let { return@withContext it }
 
-        val response = apiService?.getTagsForImage(imageURL)
-        // TagResponse.tags sada vraća List<String>
-        val tags = response?.tags ?: emptyList()
-
-        tagsCache[imageURL] = tags
-        return@withContext tags
+        val response = apiService.getTags(imageURL).toList()
+        tagsCache[imageURL] = response
+        return@withContext response
     }
 
-    private fun getApiService(): ImagaApiService {
-        return apiService ?: throw IllegalStateException("ImagaApiService nije inicijaliziran.")
+    fun setApiService(apiService: ImageApiService) {
+        this.apiService = apiService
     }
 }

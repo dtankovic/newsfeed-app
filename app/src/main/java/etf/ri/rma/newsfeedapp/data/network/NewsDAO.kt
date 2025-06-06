@@ -1,117 +1,145 @@
-package etf.ri.rma.newsfeedapp.data.network
+// File: etf/ri/rma/newsfeedapp/data/NewsDAO.kt
+package etf.ri.rma.newsfeedapp.data
 
-import com.google.gson.annotations.SerializedName
 import etf.ri.rma.newsfeedapp.data.network.api.NewsApiService
-import etf.ri.rma.newsfeedapp.exceptions.InvalidUUIDException
+import etf.ri.rma.newsfeedapp.data.network.api.toNewsItem
+import etf.ri.rma.newsfeedapp.data.network.exception.InvalidUUIDException
 import etf.ri.rma.newsfeedapp.model.NewsItem
-import etf.ri.rma.newsfeedapp.data.NewsData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.*
 import java.util.regex.Pattern
 
-class NewsDAO(private var apiService: NewsApiService? = null) {
+object NewsDAO {
 
+    /* ------------------ Privatni cache & state ------------------ */
     private val allStories = mutableListOf<NewsItem>()
     private val categoryCacheTimestamps = mutableMapOf<String, Long>()
     private val categoryCacheStories = mutableMapOf<String, List<NewsItem>>()
     private val similarStoriesCache = mutableMapOf<String, List<NewsItem>>()
+    private var initialized = false
+    private lateinit var apiService: NewsApiService
 
-    private val validCategories = setOf(
+    private const val CACHE_TTL_MS = 30_000L    // 30 s
+
+    /* ------------------ KATEGORIJE ------------------ */
+
+    /** Dozvoljene vrijednosti na API-ju */
+    private val apiCategories = setOf(
         "general", "science", "sports", "business",
-        "health", "entertainment", "tech", "politics", "food", "travel"
+        "health", "entertainment", "tech", "politics",
+        "food", "travel"
     )
 
-    private var initialized = false
+    /** Mapa: naziv/chip-id na UI-u  →  eng. naziv za API */
+    private val categoryMap = mapOf(
+        // UI string-ovi
+        "politika" to "politics",
+        "sport" to "sports",
+        "nauka/tehnologija" to "science",   // može i "tech" – odaberi po želji
+        "sve" to "general",
+        "kultura" to "entertainment",
+        "moda" to "entertainment",
+        "biznis" to "business",
+        "oglasi" to "general",
 
-    fun setApiService(service: NewsApiService) {
-        this.apiService = service
-    }
+        // Chip ID-evi iz xml-a
+        "filter_chip_pol"  to "politics",
+        "filter_chip_spo"  to "sports",
+        "filter_chip_sci"  to "science",
+        "filter_chip_all"  to "general",
+        "filter_chip_kult" to "entertainment",
+        "filter_chip_moda" to "entertainment",
+        "filter_chip_biz"  to "business",
+        "filter_chip_ogl"  to "general"
+    )
 
-    suspend fun getTopStoriesByCategory(category: String): List<NewsItem> = withContext(Dispatchers.IO) {
-        if (category !in validCategories) return@withContext emptyList()
+    /**
+     * Pretvara ono što stiže iz UI-a (`category`) u validnu
+     * vrijednost koju API razumije.
+     */
+    private fun mapToApiCategory(category: String): String =
+        categoryMap[category.lowercase()]                // mapiraj ako postoji
+            ?: if (apiCategories.contains(category))      // možda je već OK
+                category
+            else
+                "general"                                // fallback
 
-        val now = System.currentTimeMillis()
-        val cachedTime = categoryCacheTimestamps[category] ?: 0
+    /* ------------------ JAVNE METODE ------------------ */
 
-        if ((now - cachedTime) < 30_000 && categoryCacheStories.containsKey(category)) {
-            return@withContext categoryCacheStories[category]!!
+    /**
+     * Vraća 3 *featured* vijesti za traženu kategoriju,
+     * keširane 30 s po API kategoriji.
+     */
+    suspend fun getTopStoriesByCategory(category: String): List<NewsItem> =
+        withContext(Dispatchers.IO) {
+            val apiCategory = mapToApiCategory(category)
+            val now = System.currentTimeMillis()
+            val last = categoryCacheTimestamps[apiCategory] ?: 0
+
+            if (last != 0L && now - last < CACHE_TTL_MS && categoryCacheStories.containsKey(apiCategory))
+            {
+                return@withContext categoryCacheStories[apiCategory]!!
+            }
+
+            val fetched = apiService.getTopNews(apiCategory).data
+                .map { it.toNewsItem() }
+                .take(3)
+                .map { it.copy(isFeatured = true) }
+
+            /* dodaj u globalnu listu ako nema duplikata */
+            val newOnes = fetched.filter { f -> allStories.none { it.uuid == f.uuid } }
+            allStories += newOnes
+
+            /* sačuvaj u cache */
+            categoryCacheStories[apiCategory] = fetched
+            categoryCacheTimestamps[apiCategory] = now
+
+            return@withContext fetched
         }
 
-        val fetched = apiService
-            ?.fetchTopNewsByCategory(category)
-            ?.data    // sada koristimo `data` iz JSON‐a (vidi DTO niže)
-            ?: emptyList()
+    /**
+     * Vraća 2 slične vijesti; keš po UUID-u.
+     */
+    suspend fun getSimilarStories(uuid: String): List<NewsItem> =
+        withContext(Dispatchers.IO) {
+            if (!isValidUUID(uuid)) throw InvalidUUIDException("UUID nije ispravan: $uuid")
+            similarStoriesCache[uuid]?.let { return@withContext it }
 
-        // **NE radimo .take(3)** – test očekuje točno 3 vijesti iz JSON‐a,
-        // a JSON već vraća samo 3 stavke ako ih ima (TestS3Data.getTop3V1()).
-        val result = fetched
+            val fetched = apiService.getSimilar(uuid).data
+                .map { it.toNewsItem() }
+                .take(2)
 
-        // Dodamo nove stavke u allStories (bez dupliranja)
-        val newStories = result.filter { newItem ->
-            allStories.none { it.uuid == newItem.uuid }
+            similarStoriesCache[uuid] = fetched
+            return@withContext fetched
         }
-        allStories.addAll(newStories)
 
-        categoryCacheStories[category] = result
-        categoryCacheTimestamps[category] = now
-
-        return@withContext result
-    }
-
+    /**
+     * Sve vijesti prikupljene tokom jednog pokretanja aplikacije.
+     */
     fun getAllStories(): List<NewsItem> {
         if (!initialized) {
             allStories.clear()
-            allStories.addAll(NewsData.getAllNews())
+            allStories.addAll(NewsData.getAllNews())  // početne vijesti
             initialized = true
         }
         return allStories
     }
 
-    suspend fun getSimilarStories(uuid: String): List<NewsItem> = withContext(Dispatchers.IO) {
-        if (!isValidUUID(uuid)) throw InvalidUUIDException("UUID nije ispravan: $uuid")
+    /* ------------------ Pomoćne ------------------ */
 
-        similarStoriesCache[uuid]?.let {
-            return@withContext it
-        }
+    fun setApiService(apiService: NewsApiService) {
+        this.apiService = apiService
 
-        val api = apiService ?: throw IllegalStateException("API nije inicijaliziran")
-
-        // `SimilarNewsResponse.data` vraća do 2 stavke prema JSON‐u (vidi DTO niže)
-        val similar = try {
-            api.fetchSimilarNews(uuid).data
-        } catch (e: Exception) {
-            null
-        }
-
-        if (similar.isNullOrEmpty()) {
-            throw InvalidUUIDException("UUID nije pronađen ni lokalno ni s API-ja")
-        }
-
-        similarStoriesCache[uuid] = similar
-
-        // Dodajemo u allStories one koje nisu duplikati
-        val nonDuplicate = similar.filter { newItem ->
-            allStories.none { it.uuid == newItem.uuid }
-        }
-        allStories.addAll(nonDuplicate)
-
-        return@withContext similar
-    }
-
-    private fun parseDate(date: String): Long {
-        return try {
-            SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).parse(date)?.time
-                ?: SimpleDateFormat("dd-MM-yyyy", Locale.getDefault()).parse(date)?.time
-                ?: 0
-        } catch (e: Exception) {
-            0
-        }
+        // Resetuj cache – bitno za testove koji koriste MockWebServer
+        allStories.clear()
+        categoryCacheTimestamps.clear()
+        categoryCacheStories.clear()
+        similarStoriesCache.clear()
+        initialized = false
     }
 
     private fun isValidUUID(uuid: String): Boolean {
-        val pattern = Pattern.compile("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
-        return pattern.matcher(uuid).matches()
+        val regex = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        return Pattern.matches(regex, uuid)
     }
 }

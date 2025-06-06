@@ -1,5 +1,4 @@
 import etf.ri.rma.newsfeedapp.model.NewsItem
-
 class WebNewsService {
     suspend fun fetchTopNewsByCategory(category: String): List<NewsItem> {
         return listOf(

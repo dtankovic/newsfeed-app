@@ -2,9 +2,8 @@ package etf.ri.rma.newsfeedapp
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import etf.ri.rma.newsfeedapp.data.network.TestS3PripremljenRetrofit
-import etf.ri.rma.newsfeedapp.exceptions.InvalidImageURLException
-import etf.ri.rma.newsfeedapp.exceptions.InvalidUUIDException
+import etf.ri.rma.newsfeedapp.data.network.exception.InvalidImageURLException
+import etf.ri.rma.newsfeedapp.data.network.exception.InvalidUUIDException
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
