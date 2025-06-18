@@ -1,30 +1,41 @@
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+package etf.ri.rma.newsfeedapp.screen
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import etf.ri.rma.newsfeedapp.data.NewsDAO
+import etf.ri.rma.newsfeedapp.data.local.SavedNewsDAO
+import etf.ri.rma.newsfeedapp.data.local.toNewsItem
+import etf.ri.rma.newsfeedapp.data.network.NewsDAO
 import etf.ri.rma.newsfeedapp.model.FiltersState
 import etf.ri.rma.newsfeedapp.model.NewsItem
-import etf.ri.rma.newsfeedapp.screen.FilterChips
-import etf.ri.rma.newsfeedapp.screen.MessageCard
-import etf.ri.rma.newsfeedapp.screen.NewsList
-import kotlinx.coroutines.launch
 
 @Composable
 fun NewsFeedScreen(
-    navController: NavController? = null,
+    dao: SavedNewsDAO,
+    navController: NavController,
     filters: FiltersState? = null,
     selectedCategoryFromDetails: String? = null,
-    onMoreFiltersClick: (String) -> Unit = {}
+    onMoreFiltersClick: (String) -> Unit = {},
 ) {
     val coroutineScope = rememberCoroutineScope()
     val savedStateHandle = navController?.currentBackStackEntry?.savedStateHandle
     val initialCategory = selectedCategoryFromDetails ?: filters?.category ?: "Sve"
-    val izabranaKategorija by savedStateHandle
+    val izabranaKategorijaState = savedStateHandle
         ?.getStateFlow("selectedCategory", initialCategory)
-        ?.collectAsState() ?: remember { mutableStateOf(initialCategory) }
+        ?.collectAsState()
+
+    val izabranaKategorija = izabranaKategorijaState?.value ?: initialCategory
 
     val vijesti = remember { mutableStateListOf<NewsItem>() }
     val (loading, setLoading) = remember { mutableStateOf(false) }
@@ -32,21 +43,40 @@ fun NewsFeedScreen(
     LaunchedEffect(izabranaKategorija) {
         setLoading(true)
         if (izabranaKategorija != "Sve") {
-            val fetched = NewsDAO.getTopStoriesByCategory(izabranaKategorija.lowercase())
-            val stare: List<NewsItem> = NewsDAO.getAllStories().filter { it.category == izabranaKategorija }
-            val nove = fetched.filterNot { stare.any { s -> s.uuid == it.uuid } }
+            try {
+                val fetched = NewsDAO.getTopStoriesByCategory(izabranaKategorija.lowercase(), dao)
+                val stare: List<NewsItem> = NewsDAO.getAllStories(dao).filter { it.category == izabranaKategorija }
+                val nove = fetched.filterNot { stare.any { s -> s.uuid == it.uuid } }
 
-            val combined = (fetched + stare).distinctBy { it.uuid }.map {
-                it.copy(isFeatured = fetched.any { f -> f.uuid == it.uuid })
+                val combined = (fetched + stare).distinctBy { it.uuid }.map {
+                    it.copy(isFeatured = fetched.any { f -> f.uuid == it.uuid })
+                }
+
+                vijesti.clear()
+                vijesti.addAll(combined)
+            } catch (e: Exception) {
+                // Fallback na lokalne vijesti iz Room baze
+                val lokalneVijesti = dao.getNewsWithCategory(izabranaKategorija)
+                    .map { it.toNewsItem() }
+
+                vijesti.clear()
+                vijesti.addAll(lokalneVijesti)
             }
-            vijesti.clear()
-            vijesti.addAll(combined)
         } else {
-            vijesti.clear()
-            vijesti.addAll(NewsDAO.getAllStories())
+            try {
+                vijesti.clear()
+                vijesti.addAll(NewsDAO.getAllStories(dao))
+            } catch (e: Exception) {
+                // Fallback: sve vijesti iz Room baze
+                val lokalneVijesti = dao.allNews()
+                    .map { it.toNewsItem() }
+                vijesti.clear()
+                vijesti.addAll(lokalneVijesti)
+            }
         }
         setLoading(false)
     }
+
 
     Column(modifier = Modifier.fillMaxSize().padding(14.dp)) {
         FilterChips(
@@ -60,14 +90,12 @@ fun NewsFeedScreen(
             }
         )
 
-        if (loading) {
-            CircularProgressIndicator()
-        } else if (vijesti.isEmpty()) {
-            MessageCard("Nema pronađenih vijesti")
-        } else {
-            NewsList(news = vijesti, onItemClick = {
+        when {
+            loading -> CircularProgressIndicator()
+            vijesti.isEmpty() -> MessageCard("Nema pronađenih vijesti")
+            else -> NewsList(news = vijesti, onItemClick = {
                 savedStateHandle?.set("selectedCategory", izabranaKategorija)
-                navController?.navigate("/details/${it.uuid}")
+                navController.navigate("details/${it.uuid}")
             })
         }
     }

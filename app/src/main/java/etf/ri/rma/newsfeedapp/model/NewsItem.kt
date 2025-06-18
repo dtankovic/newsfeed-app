@@ -1,7 +1,5 @@
 package etf.ri.rma.newsfeedapp.model
 
-import java.util.*
-
 data class NewsItem(
     val uuid: String,
     val title: String,

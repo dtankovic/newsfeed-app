@@ -1,4 +1,4 @@
-package etf.ri.rma.newsfeedapp.data
+package etf.ri.rma.newsfeedapp.data.network
 
 import etf.ri.rma.newsfeedapp.data.network.api.ImageApiService
 import etf.ri.rma.newsfeedapp.data.network.exception.InvalidImageURLException
@@ -6,20 +6,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 object ImageDAO {
-    private val tagsCache = mutableMapOf<String, List<String>>()
-    private val imageTagService = WebImageTaggingService() // zamijeni sa pravim servisom
+    private val cache = mutableMapOf<String, List<String>>()
     private lateinit var apiService: ImageApiService
 
-    suspend fun getTags(imageURL: String): List<String> = withContext(Dispatchers.IO) {
-        if (!imageURL.startsWith("http")) throw InvalidImageURLException("Neispravan URL: $imageURL")
-        tagsCache[imageURL]?.let { return@withContext it }
+    suspend fun getTags(imageUrl: String): List<String> = withContext(Dispatchers.IO) {
+        if (!imageUrl.startsWith("http")) {
+            throw InvalidImageURLException("Neispravan URL: $imageUrl")
+        }
 
-        val response = apiService.getTags(imageURL).toList()
-        tagsCache[imageURL] = response
-        return@withContext response
+        cache[imageUrl]?.let { return@withContext it }
+
+        val tags = apiService.getTags(imageUrl).toList()
+        cache[imageUrl] = tags
+        return@withContext tags
     }
 
-    fun setApiService(apiService: ImageApiService) {
-        this.apiService = apiService
+    fun setApiService(service: ImageApiService) {
+        apiService = service
+        cache.clear()
     }
 }
