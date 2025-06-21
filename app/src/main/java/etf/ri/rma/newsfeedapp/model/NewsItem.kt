@@ -11,3 +11,25 @@ data class NewsItem(
     val publishedDate: String,
     var imageTags: ArrayList<String> = arrayListOf()
 )
+
+fun NewsItem.toNews(): News = News(
+    uuid = uuid,
+    title = title,
+    snippet = snippet,
+    category = category,
+    imageUrl = imageUrl ?: "",
+    isFeatured = isFeatured,
+    source = source,
+    publishedDate = publishedDate
+)
+
+fun News.toNewsItem(): NewsItem = NewsItem(
+    uuid = uuid,
+    title = title,
+    snippet = snippet,
+    category = category,
+    imageUrl = imageUrl,
+    isFeatured = isFeatured,
+    source = source,
+    publishedDate = publishedDate
+)

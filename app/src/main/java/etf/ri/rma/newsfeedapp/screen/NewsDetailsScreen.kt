@@ -25,8 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import etf.ri.rma.newsfeedapp.data.local.NewsEntity
-import etf.ri.rma.newsfeedapp.data.local.SavedNewsDAO
+import etf.ri.rma.newsfeedapp.model.News
+import etf.ri.rma.newsfeedapp.data.SavedNewsDAO
 import etf.ri.rma.newsfeedapp.data.local.toNewsItem
 import etf.ri.rma.newsfeedapp.data.network.ImageDAO
 import etf.ri.rma.newsfeedapp.data.network.NewsDAO
@@ -58,7 +58,7 @@ fun NewsDetailsScreen(navController: NavController, id: String, dao: SavedNewsDA
                         // Fallback to local database if online fails
                         val offlineTags = localNewsWithTags?.tags?.map { it.value } ?: emptyList()
                         dao.getSimilarNews(offlineTags.take(2))
-                            .map { newsWithTags -> newsWithTags.toNewsItem() }
+                            .map {newsWithTags -> newsWithTags.toNewsItem() }
                     }
 
                     // Get image tags
@@ -186,7 +186,7 @@ fun NewsDetailsScreen(navController: NavController, id: String, dao: SavedNewsDA
     }
 }
 
-fun NewsEntity.toNewsItem(): NewsItem {
+fun News.toNewsItem(): NewsItem {
     return NewsItem(
         uuid = this.uuid,
         title = this.title,

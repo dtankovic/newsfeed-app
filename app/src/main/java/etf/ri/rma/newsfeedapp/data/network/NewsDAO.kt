@@ -1,7 +1,6 @@
 package etf.ri.rma.newsfeedapp.data.network
 
-import etf.ri.rma.newsfeedapp.data.NewsData
-import etf.ri.rma.newsfeedapp.data.local.SavedNewsDAO
+import etf.ri.rma.newsfeedapp.data.SavedNewsDAO
 import etf.ri.rma.newsfeedapp.data.local.toEntity
 import etf.ri.rma.newsfeedapp.data.local.toNewsItem
 import etf.ri.rma.newsfeedapp.data.network.api.NewsApiService
@@ -68,18 +67,22 @@ object NewsDAO {
 
             for (newsItem in fetched) {
                 val newsEntity = newsItem.toEntity()
-                val savedEntity = dao.saveNews(newsEntity)
-                if (savedEntity != null) {
+                val saved = dao.saveNews(newsEntity)
+                if (saved) {
                     try {
                         if (!newsItem.imageUrl.isNullOrBlank()) {
                             val tags = ImageDAO.getTags(newsItem.imageUrl)
-                            dao.addTags(tags, savedEntity.id)
+                            val savedEntity = dao.findByUUID(newsEntity.uuid)
+                            savedEntity?.let {
+                                dao.addTags(tags, it.news.id)  // it.news.id jer findByUUID vraća NewsWithTags
+                            }
                         }
                     } catch (e: Exception) {
-                        // Log exception or ignore to avoid crash
+                        // Ignoriši grešku da ne padne app
                     }
                 }
             }
+
 
             val newOnes = fetched.filterNot { f -> allNews.any { it.uuid == f.uuid } }
             allNews += newOnes

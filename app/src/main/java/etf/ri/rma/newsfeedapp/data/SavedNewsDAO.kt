@@ -1,11 +1,14 @@
-package etf.ri.rma.newsfeedapp.data.local
+package etf.ri.rma.newsfeedapp.data
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-
+import etf.ri.rma.newsfeedapp.model.News
+import etf.ri.rma.newsfeedapp.data.local.NewsTagCrossRef
+import etf.ri.rma.newsfeedapp.data.local.NewsWithTags
+import etf.ri.rma.newsfeedapp.data.local.TagEntity
 @Dao
 interface SavedNewsDAO {
     @Transaction
@@ -21,7 +24,7 @@ interface SavedNewsDAO {
     suspend fun findByUUID(uuid: String): NewsWithTags?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertNews(news: NewsEntity): Long
+    suspend fun insertNews(news: News): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertTag(tag: TagEntity): Long
@@ -32,15 +35,20 @@ interface SavedNewsDAO {
     @Query("SELECT * FROM Tags WHERE value IN (:tags)")
     suspend fun getTagsByValue(tags: List<String>): List<TagEntity>
 
-    @Query("SELECT * FROM Tags INNER JOIN NewsTags ON Tags.id = NewsTags.tagId WHERE NewsTags.newsId = :newsId")
-    suspend fun getTags(newsId: Int): List<TagEntity>
+    @Query("""
+    SELECT value FROM Tags
+    INNER JOIN NewsTags ON Tags.id = NewsTags.tagId
+    WHERE NewsTags.newsId = :newsId
+""")
+    suspend fun getTags(newsId: Int): List<String>
 
     @Transaction
-    suspend fun saveNews(news: NewsEntity): NewsEntity? {
-        if (findByUUID(news.uuid) != null) return null
+    suspend fun saveNews(news: News): Boolean {
+        if (findByUUID(news.uuid) != null) return false
         val id = insertNews(news)
-        return if (id > 0) findByUUID(news.uuid)?.news else null
+        return id > 0
     }
+
 
     @Transaction
     suspend fun addTags(tags: List<String>, newsId: Int): Int {
@@ -59,14 +67,17 @@ interface SavedNewsDAO {
 
     @Transaction
     @Query("""
-        SELECT * FROM News
-        WHERE id IN (
-            SELECT newsId FROM NewsTags
-            WHERE tagId IN (
-                SELECT id FROM Tags WHERE value IN (:tags)
-            )
+    SELECT * FROM News
+    WHERE id IN (
+        SELECT newsId FROM NewsTags
+        WHERE tagId IN (
+            SELECT id FROM Tags WHERE value IN (:tags)
         )
-        ORDER BY publishedDate DESC
-    """)
-    suspend fun getSimilarNews(tags: List<String>): List<NewsWithTags>
+    )
+    ORDER BY publishedDate DESC
+""")
+    suspend fun getSimilarNews(tags: List<String>): List<News>
+
+    @Query("SELECT * FROM Tags")
+    suspend fun getAllTags(): List<TagEntity>
 }
