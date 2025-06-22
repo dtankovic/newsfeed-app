@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import etf.ri.rma.newsfeedapp.data.SavedNewsDAO
-import etf.ri.rma.newsfeedapp.data.local.toNewsItem
 import etf.ri.rma.newsfeedapp.data.network.NewsDAO
 import etf.ri.rma.newsfeedapp.model.FiltersState
 import etf.ri.rma.newsfeedapp.model.NewsItem
@@ -29,7 +28,7 @@ fun NewsFeedScreen(
     onMoreFiltersClick: (String) -> Unit = {},
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val savedStateHandle = navController?.currentBackStackEntry?.savedStateHandle
+    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
     val initialCategory = selectedCategoryFromDetails ?: filters?.category ?: "Sve"
     val izabranaKategorijaState = savedStateHandle
         ?.getStateFlow("selectedCategory", initialCategory)
@@ -46,7 +45,7 @@ fun NewsFeedScreen(
             try {
                 val fetched = NewsDAO.getTopStoriesByCategory(izabranaKategorija.lowercase(), dao)
                 val stare: List<NewsItem> = NewsDAO.getAllStories(dao).filter { it.category == izabranaKategorija }
-                val nove = fetched.filterNot { stare.any { s -> s.uuid == it.uuid } }
+                val nove = fetched.filterNot { s -> stare.any { it.uuid == s.uuid } }
 
                 val combined = (fetched + stare).distinctBy { it.uuid }.map {
                     it.copy(isFeatured = fetched.any { f -> f.uuid == it.uuid })
@@ -57,26 +56,23 @@ fun NewsFeedScreen(
             } catch (e: Exception) {
                 // Fallback na lokalne vijesti iz Room baze
                 val lokalneVijesti = dao.getNewsWithCategory(izabranaKategorija)
-                    .map { it.toNewsItem() }
-
                 vijesti.clear()
                 vijesti.addAll(lokalneVijesti)
             }
         } else {
             try {
+                val sveVijesti = NewsDAO.getAllStories(dao)
                 vijesti.clear()
-                vijesti.addAll(NewsDAO.getAllStories(dao))
+                vijesti.addAll(sveVijesti)
             } catch (e: Exception) {
                 // Fallback: sve vijesti iz Room baze
                 val lokalneVijesti = dao.allNews()
-                    .map { it.toNewsItem() }
                 vijesti.clear()
                 vijesti.addAll(lokalneVijesti)
             }
         }
         setLoading(false)
     }
-
 
     Column(modifier = Modifier.fillMaxSize().padding(14.dp)) {
         FilterChips(

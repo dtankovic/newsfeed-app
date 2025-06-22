@@ -1,6 +1,7 @@
 package etf.ri.rma.newsfeedapp.data
 
 import etf.ri.rma.newsfeedapp.model.NewsItem
+import etf.ri.rma.newsfeedapp.model.Tag
 import java.util.*
 
 object NewsData {
@@ -15,7 +16,7 @@ object NewsData {
                 isFeatured = true,
                 source = "NASA",
                 publishedDate = "2025-05-20",
-                imageTags = arrayListOf("svemir", "planeta", "NASA")
+                imageTags = arrayListOf(Tag("svemir"), Tag("planeta"), Tag("NASA"))
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
@@ -26,7 +27,7 @@ object NewsData {
                 isFeatured = true,
                 source = "TechCrunch",
                 publishedDate = "2025-04-10",
-                imageTags = arrayListOf("telefon", "apple", "iphone")
+                imageTags = arrayListOf(Tag("telefon"), Tag("apple"), Tag("iphone"))
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
@@ -37,7 +38,7 @@ object NewsData {
                 isFeatured = false,
                 source = "Klix",
                 publishedDate = "2025-05-15",
-                imageTags = arrayListOf("košarka", "reprezentacija", "utakmica")
+                imageTags = arrayListOf(Tag("košarka"), Tag("reprezentacija"), Tag("utakmica"))
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
@@ -48,7 +49,7 @@ object NewsData {
                 isFeatured = false,
                 source = "BiznisInfo",
                 publishedDate = "2025-03-12",
-                imageTags = arrayListOf("ekonomija", "inflacija", "trgovina")
+                imageTags = arrayListOf(Tag("ekonomija"), Tag("inflacija"), Tag("trgovina"))
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
@@ -59,7 +60,7 @@ object NewsData {
                 isFeatured = false,
                 source = "ScienceAlert",
                 publishedDate = "2025-02-20",
-                imageTags = arrayListOf("zdravlje", "dijabetes", "istraživanje")
+                imageTags = arrayListOf(Tag("zdravlje"), Tag("dijabetes"), Tag("istraživanje"))
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
@@ -70,7 +71,7 @@ object NewsData {
                 isFeatured = true,
                 source = "BBC",
                 publishedDate = "2025-03-28",
-                imageTags = arrayListOf("film", "oscari", "evropa")
+                imageTags = arrayListOf(Tag("film"), Tag("oscari"), Tag("evropa"))
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
@@ -81,7 +82,7 @@ object NewsData {
                 isFeatured = false,
                 source = "Conde Nast",
                 publishedDate = "2025-04-08",
-                imageTags = arrayListOf("voz", "putovanje", "italija")
+                imageTags = arrayListOf(Tag("voz"), Tag("putovanje"), Tag("italija"))
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
@@ -92,7 +93,7 @@ object NewsData {
                 isFeatured = false,
                 source = "Avaz",
                 publishedDate = "2025-05-01",
-                imageTags = arrayListOf("vegan", "restoran", "biljna ishrana")
+                imageTags = arrayListOf(Tag("vegan"), Tag("restoran"), Tag("biljna ishrana"))
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
@@ -103,7 +104,7 @@ object NewsData {
                 isFeatured = false,
                 source = "MIT News",
                 publishedDate = "2025-04-05",
-                imageTags = arrayListOf("kvantna fizika", "energija", "istraživanje")
+                imageTags = arrayListOf(Tag("kvantna fizika"), Tag("energija"), Tag("istraživanje"))
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
@@ -114,7 +115,7 @@ object NewsData {
                 isFeatured = false,
                 source = "BBC",
                 publishedDate = "2025-05-22",
-                imageTags = arrayListOf("zelenski", "brisel", "politika")
+                imageTags = arrayListOf(Tag("zelenski"), Tag("brisel"), Tag("politika"))
             )
         )
     }

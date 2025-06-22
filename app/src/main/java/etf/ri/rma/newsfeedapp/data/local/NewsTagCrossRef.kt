@@ -3,7 +3,6 @@ package etf.ri.rma.newsfeedapp.data.local
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
-import etf.ri.rma.newsfeedapp.model.News
 
 @Entity(
     primaryKeys = ["newsId", "tagId"],

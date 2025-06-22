@@ -4,7 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import etf.ri.rma.newsfeedapp.data.local.NewsTagCrossRef
 import etf.ri.rma.newsfeedapp.data.local.TagEntity
-import etf.ri.rma.newsfeedapp.model.News
+import etf.ri.rma.newsfeedapp.data.local.News
 
 @Database(
     entities = [News::class, TagEntity::class, NewsTagCrossRef::class],

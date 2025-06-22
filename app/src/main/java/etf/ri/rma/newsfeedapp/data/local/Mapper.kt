@@ -1,14 +1,14 @@
 package etf.ri.rma.newsfeedapp.data.local
 
-import etf.ri.rma.newsfeedapp.model.News
 import etf.ri.rma.newsfeedapp.model.NewsItem
+import etf.ri.rma.newsfeedapp.model.Tag
 
 // Pretvaranje iz NewsItem u News (entitet)
 fun NewsItem.toEntity(): News = News(
     uuid = uuid,
     title = title,
     snippet = snippet,
-    imageUrl = imageUrl ?: "",  // rješavamo nullable ako treba
+    imageUrl = imageUrl ?: "",  // nullable u String, rješavamo ako treba
     category = category,
     isFeatured = isFeatured,
     source = source,
@@ -20,7 +20,7 @@ fun News.toNewsItem(): NewsItem = NewsItem(
     uuid = uuid,
     title = title,
     snippet = snippet,
-    imageUrl = imageUrl ?: "",  // rješavamo nullable ako treba
+    imageUrl = imageUrl ?: "",
     category = category,
     isFeatured = isFeatured,
     source = source,
@@ -30,7 +30,15 @@ fun News.toNewsItem(): NewsItem = NewsItem(
 
 // Pretvaranje iz NewsWithTags u NewsItem
 fun NewsWithTags.toNewsItem(): NewsItem {
-    val newsItem = this.news.toNewsItem()
-    newsItem.imageTags = this.tags.map { it.value }.toCollection(ArrayList())
-    return newsItem
+    return NewsItem(
+        uuid = news.uuid,
+        title = news.title,
+        snippet = news.snippet,
+        category = news.category,
+        imageUrl = news.imageUrl.orEmpty(),
+        isFeatured = news.isFeatured,
+        publishedDate = news.publishedDate,
+        source = news.source,
+        imageTags = this.tags.map { Tag(it.value) }.toCollection(ArrayList())
+    )
 }

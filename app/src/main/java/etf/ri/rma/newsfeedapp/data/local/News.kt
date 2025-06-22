@@ -1,4 +1,4 @@
-package etf.ri.rma.newsfeedapp.model
+package etf.ri.rma.newsfeedapp.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

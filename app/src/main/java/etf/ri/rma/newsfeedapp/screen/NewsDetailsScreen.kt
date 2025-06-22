@@ -25,12 +25,12 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import etf.ri.rma.newsfeedapp.model.News
 import etf.ri.rma.newsfeedapp.data.SavedNewsDAO
 import etf.ri.rma.newsfeedapp.data.local.toNewsItem
 import etf.ri.rma.newsfeedapp.data.network.ImageDAO
 import etf.ri.rma.newsfeedapp.data.network.NewsDAO
 import etf.ri.rma.newsfeedapp.model.NewsItem
+import etf.ri.rma.newsfeedapp.model.Tag
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -42,36 +42,29 @@ fun NewsDetailsScreen(navController: NavController, id: String, dao: SavedNewsDA
     var isLoading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(id) {  // Changed from newsId to id
+    LaunchedEffect(id) {
         withContext(Dispatchers.IO) {
             try {
-                // Try to find news online first
-                val foundOnline = NewsDAO.getAllStories(dao).find { it.uuid == id }  // Changed to id
-                val localNewsWithTags = dao.findByUUID(id)  // Get NewsWithTags directly
+                val foundOnline = NewsDAO.getAllStories(dao).find { it.uuid == id }
+                val localNewsWithTags = dao.findByUUIDWithTags(id)  // Ispravka ovdje
                 news = foundOnline ?: localNewsWithTags?.toNewsItem()
 
                 news?.let { currentNews ->
-                    // Get related news
                     related = try {
                         NewsDAO.getSimilarStories(currentNews.uuid)
                     } catch (e: Exception) {
-                        // Fallback to local database if online fails
                         val offlineTags = localNewsWithTags?.tags?.map { it.value } ?: emptyList()
-                        dao.getSimilarNews(offlineTags.take(2))
-                            .map {newsWithTags -> newsWithTags.toNewsItem() }
+                        dao.getSimilarNews(offlineTags.take(2)) // VEĆ vraća List<NewsItem>, nema mapiranja!
                     }
 
-                    // Get image tags
-                    currentNews.imageUrl?.let { url ->
-                        tags = try {
-                            ImageDAO.getTags(url)
-                        } catch (e: Exception) {
-                            // Fallback to local tags if online fails
-                            localNewsWithTags?.tags?.map { it.value } ?: emptyList()
-                        }
-                        currentNews.imageTags.clear()
-                        currentNews.imageTags.addAll(tags)
-                    }
+                    tags = try {
+                        currentNews.imageUrl?.let { ImageDAO.getTags(it) }
+                    } catch (e: Exception) {
+                        localNewsWithTags?.tags?.map { it.value } ?: emptyList()
+                    } ?: emptyList()
+
+                    currentNews.imageTags.clear()
+                    currentNews.imageTags.addAll(tags.map { Tag(it) })
                 }
             } catch (e: Exception) {
                 error = "Failed to load news details: ${e.message}"
@@ -81,6 +74,8 @@ fun NewsDetailsScreen(navController: NavController, id: String, dao: SavedNewsDA
         }
     }
 
+
+    // Rest of your composable remains the same...
     if (isLoading) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -184,18 +179,4 @@ fun NewsDetailsScreen(navController: NavController, id: String, dao: SavedNewsDA
             }
         }
     }
-}
-
-fun News.toNewsItem(): NewsItem {
-    return NewsItem(
-        uuid = this.uuid,
-        title = this.title,
-        snippet = this.snippet,
-        imageUrl = this.imageUrl,
-        category = this.category,
-        isFeatured = this.isFeatured,
-        source = this.source,
-        publishedDate = this.publishedDate,
-        imageTags = arrayListOf()
-    )
 }

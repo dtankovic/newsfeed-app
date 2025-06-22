@@ -1,7 +1,6 @@
 package etf.ri.rma.newsfeedapp.data.network
 
 import etf.ri.rma.newsfeedapp.data.SavedNewsDAO
-import etf.ri.rma.newsfeedapp.data.local.toEntity
 import etf.ri.rma.newsfeedapp.data.local.toNewsItem
 import etf.ri.rma.newsfeedapp.data.network.api.NewsApiService
 import etf.ri.rma.newsfeedapp.data.network.api.toNewsItem
@@ -66,15 +65,16 @@ object NewsDAO {
                 .map { it.copy(isFeatured = true) }
 
             for (newsItem in fetched) {
-                val newsEntity = newsItem.toEntity()
-                val saved = dao.saveNews(newsEntity)
+                val saved = dao.saveNews(newsItem)
                 if (saved) {
                     try {
                         if (!newsItem.imageUrl.isNullOrBlank()) {
                             val tags = ImageDAO.getTags(newsItem.imageUrl)
-                            val savedEntity = dao.findByUUID(newsEntity.uuid)
-                            savedEntity?.let {
-                                dao.addTags(tags, it.news.id)  // it.news.id jer findByUUID vraća NewsWithTags
+                            // PRIMJENA ISPRAVKE: trebaš pozvati dao.findByUUIDWithTags, da možeš dobiti entitet sa id-em za addTags
+                            val savedEntityWithTags = dao.findByUUIDWithTags(newsItem.uuid)
+                            val newsEntity = savedEntityWithTags?.news
+                            if (newsEntity != null) {
+                                dao.addTags(tags, newsEntity.id)
                             }
                         }
                     } catch (e: Exception) {
@@ -83,7 +83,6 @@ object NewsDAO {
                 }
             }
 
-
             val newOnes = fetched.filterNot { f -> allNews.any { it.uuid == f.uuid } }
             allNews += newOnes
             categoryCache[mapped] = fetched
@@ -91,9 +90,6 @@ object NewsDAO {
 
             return@withContext fetched
         }
-
-
-
 
     suspend fun getSimilarStories(uuid: String): List<NewsItem> = withContext(Dispatchers.IO) {
         if (!isValidUuid(uuid)) throw InvalidUUIDException("UUID nije ispravan: $uuid")
@@ -108,10 +104,9 @@ object NewsDAO {
     }
 
     suspend fun getAllStories(dao: SavedNewsDAO): List<NewsItem> {
-        val lokalne = dao.allNews()
-        return lokalne.map { it.toNewsItem() }
+        // Ovo vraća List<NewsItem>, nema potrebe za daljim mapiranjem
+        return dao.allNews()
     }
-
 
     fun setApiService(service: NewsApiService) {
         apiService = service
